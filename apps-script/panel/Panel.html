@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--fondo:#E4E4E1;--papel:#F7F7F5;--tinta:#1E1E1E;--suave:#555;--tenue:#7a7a7a;--linea:rgba(30,30,30,.14);--panel:#2E2E2E;--ok:#1f8a4c;--mal:#b42318;--ambar:#b45309;--radio:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  .barra{background:var(--panel);color:#f2f2f0;padding:1rem 1.6rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+  .barra h1{font-size:1.25rem;margin-right:auto}
+  .barra h1 small{font-family:Manrope;font-weight:600;font-size:.8rem;opacity:.65;margin-left:.6rem;letter-spacing:.08em;text-transform:uppercase}
+  .barra .usuario{font-size:.82rem;opacity:.7}
+  .barra a{color:#f2f2f0;font-size:.85rem;font-weight:700}
+  .btn{border:0;border-radius:100px;padding:.6rem 1.15rem;font-weight:700;font-size:.86rem;display:inline-flex;align-items:center;gap:.4rem;transition:transform .15s,background .15s,opacity .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.55;cursor:wait;transform:none}
+  .btn--claro{background:#f2f2f0;color:var(--tinta)}
+  .btn--oscuro{background:var(--panel);color:#fff}
+  .btn--linea{background:transparent;border:1.5px solid var(--linea);color:var(--tinta)}
+  .btn--peligro{background:transparent;border:1.5px solid rgba(180,35,24,.35);color:var(--mal)}
+  .btn--chico{padding:.4rem .8rem;font-size:.8rem}
+  main{max-width:1180px;margin:0 auto;padding:1.6rem}
+  .herramientas{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-bottom:1.2rem}
+  .herramientas input,.herramientas select{padding:.6rem .9rem;border:1.5px solid var(--linea);border-radius:10px;background:var(--papel)}
+  .herramientas input{flex:1 1 240px}
+  .resumen{color:var(--tenue);font-size:.88rem;margin-left:auto}
+  .lista{display:grid;gap:.7rem}
+  .item{display:grid;grid-template-columns:96px 1fr auto;gap:1.1rem;align-items:center;background:var(--papel);border-radius:var(--radio);padding:.7rem;border:1px solid transparent}
+  .item.pausada{opacity:.62}
+  .item__foto{width:96px;height:72px;border-radius:10px;background:#cfcfcb center/cover no-repeat}
+  .item__titulo{font-weight:800;font-size:1rem;margin-bottom:.15rem}
+  .item__meta{color:var(--tenue);font-size:.85rem;display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center}
+  .badge{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.25rem .6rem;border-radius:100px;background:var(--panel);color:#fff}
+  .badge--pausa{background:var(--ambar)}
+  .item__acciones{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .switch{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:700;color:var(--suave);cursor:pointer;user-select:none}
+  .switch input{appearance:none;width:38px;height:22px;border-radius:20px;background:#c9c9c5;position:relative;cursor:pointer;transition:background .2s;margin:0}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch input:checked{background:var(--ok)}
+  .switch input:checked::after{left:19px}
+  .vacio,.cargando{text-align:center;padding:3.5rem 1rem;background:var(--papel);border-radius:var(--radio);color:var(--suave)}
+  @media (max-width:720px){.item{grid-template-columns:72px 1fr}.item__foto{width:72px;height:56px}.item__acciones{grid-column:1/-1;justify-content:flex-start}}
+
+  /* Editor */
+  .fondo-editor{position:fixed;inset:0;background:rgba(20,20,20,.55);z-index:20;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem 1rem}
+  .fondo-editor.abierto{display:flex}
+  .editor{background:var(--papel);border-radius:18px;width:min(900px,100%);padding:1.8rem;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .editor__cabeza{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.4rem}
+  .editor__cabeza h2{font-size:1.5rem}
+  .grilla{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.9rem 1rem}
+  .campo{display:flex;flex-direction:column;gap:.3rem;grid-column:span 2}
+  .campo--ancho{grid-column:span 6}
+  .campo--medio{grid-column:span 3}
+  .campo--uno{grid-column:span 1}
+  .campo label{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+  .campo input,.campo select,.campo textarea{width:100%;min-width:0;padding:.6rem .75rem;border:1.5px solid var(--linea);border-radius:10px;background:#fff}
+  .campo textarea{min-height:130px;resize:vertical}
+  .campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--panel)}
+  .ayuda{font-size:.78rem;color:var(--tenue)}
+  @media (max-width:720px){.grilla{grid-template-columns:repeat(2,minmax(0,1fr))}.campo,.campo--medio,.campo--uno{grid-column:span 1}.campo--ancho{grid-column:span 2}}
+  .fotos{margin-top:1.4rem}
+  .fotos__zona{border:2px dashed var(--linea);border-radius:var(--radio);padding:1.3rem;text-align:center;color:var(--suave);cursor:pointer;transition:border-color .2s,background .2s}
+  .fotos__zona.encima{border-color:var(--panel);background:#fff}
+  .fotos__grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem;margin-top:.9rem}
+  .foto{position:relative;aspect-ratio:4/3;border-radius:10px;background:#cfcfcb center/cover no-repeat;overflow:hidden}
+  .foto__portada{position:absolute;left:.4rem;top:.4rem;background:var(--panel);color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .5rem;border-radius:100px}
+  .foto__acciones{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:.35rem;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .foto__acciones button{border:0;background:rgba(255,255,255,.9);border-radius:8px;width:28px;height:28px;font-weight:800}
+  .foto--subiendo{display:grid;place-items:center;color:var(--suave);font-size:.8rem;font-weight:700;background:#e9e9e6}
+  .editor__pie{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--linea);flex-wrap:wrap}
+  .aviso{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(150%);background:var(--panel);color:#fff;padding:.8rem 1.3rem;border-radius:12px;font-weight:600;z-index:50;transition:transform .3s,opacity .3s;max-width:90vw;opacity:0;pointer-events:none}
+  .aviso.visible{transform:translateX(-50%);opacity:1}
+  .aviso.error{background:var(--mal)}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <h1>FIDIAX Propiedades <small>Panel</small></h1>
+  <span class="usuario"><?= usuario ?></span>
+  <a href="https://www.fidiaxpropiedades.com.ar" target="_blank" rel="noopener">Ver sitio ↗</a>
+  <button class="btn btn--claro" id="btn-nueva">+ Nueva propiedad</button>
+</header>
+
+<main>
+  <div class="herramientas">
+    <input type="search" id="buscar" placeholder="Buscar por título, barrio o código…">
+    <select id="f-op"><option value="">Venta y alquiler</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select>
+    <select id="f-estado"><option value="">Todas</option><option value="si">Publicadas</option><option value="no">Pausadas</option></select>
+    <span class="resumen" id="resumen"></span>
+  </div>
+  <div class="lista" id="lista"><div class="cargando">Cargando propiedades…</div></div>
+</main>
+
+<!-- Editor de alta / modificación -->
+<div class="fondo-editor" id="fondo-editor">
+  <form class="editor" id="editor" novalidate>
+    <div class="editor__cabeza">
+      <h2 id="editor-titulo">Nueva propiedad</h2>
+      <label class="switch"><input type="checkbox" name="publicado" checked> Publicada en la web</label>
+    </div>
+
+    <div class="grilla">
+      <div class="campo campo--ancho"><label for="e-titulo">Título *</label>
+        <input id="e-titulo" name="titulo" maxlength="120" required placeholder="Ej: Departamento 3 ambientes con balcón"></div>
+
+      <div class="campo"><label for="e-operacion">Operación *</label>
+        <select id="e-operacion" name="operacion" required><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
+      <div class="campo"><label for="e-zona">Zona *</label>
+        <select id="e-zona" name="zona" required><option>CABA</option><option>Zona Norte</option><option>Zona Sur</option></select></div>
+      <div class="campo"><label for="e-barrio">Barrio / localidad</label>
+        <input id="e-barrio" name="barrio" maxlength="80" placeholder="Ej: Palermo"></div>
+
+      <div class="campo campo--uno"><label for="e-moneda">Moneda</label>
+        <select id="e-moneda" name="moneda"><option>USD</option><option>ARS</option></select></div>
+      <div class="campo"><label for="e-precio">Precio</label>
+        <input id="e-precio" name="precio" type="number" min="0" step="1" placeholder="Vacío = Consultar"></div>
+      <div class="campo"><label for="e-expensas">Expensas</label>
+        <input id="e-expensas" name="expensas" maxlength="40" placeholder="Ej: $ 180.000"></div>
+      <div class="campo campo--uno"><label for="e-etiqueta">Etiqueta</label>
+        <input id="e-etiqueta" name="etiqueta" maxlength="40" placeholder="A estrenar"></div>
+
+      <div class="campo campo--uno"><label for="e-amb">Ambientes</label><input id="e-amb" name="ambientes" type="number" min="0" step="1"></div>
+      <div class="campo campo--uno"><label for="e-dorm">Dormit.</label><input id="e-dorm" name="dormitorios" type="number" min="0" step="1"></div>
+      <div class="campo campo--uno"><label for="e-banos">Baños</label><input id="e-banos" name="banos" type="number" min="0" step="1"></div>
+      <div class="campo campo--uno"><label for="e-m2c">m² cub.</label><input id="e-m2c" name="m2_cubiertos" type="number" min="0" step="any"></div>
+      <div class="campo campo--uno"><label for="e-m2t">m² tot.</label><input id="e-m2t" name="m2_totales" type="number" min="0" step="any"></div>
+      <div class="campo campo--uno"><label for="e-fecha">Fecha alta</label><input id="e-fecha" name="fecha" type="date"></div>
+
+      <div class="campo campo--ancho"><label for="e-desc">Descripción</label>
+        <textarea id="e-desc" name="descripcion" maxlength="5000" placeholder="Contá cómo es la propiedad, su entorno, amenities…"></textarea></div>
+    </div>
+
+    <div class="fotos">
+      <div class="campo campo--ancho"><label>Fotos</label>
+        <span class="ayuda">La primera es la portada. Usá las flechas para ordenarlas. Se achican solas antes de subirse.</span></div>
+      <div class="fotos__zona" id="zona-fotos" tabindex="0" role="button">
+        <strong>Arrastrá fotos acá</strong> o hacé clic para elegirlas
+        <input type="file" id="input-fotos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </div>
+      <div class="fotos__grilla" id="grilla-fotos"></div>
+    </div>
+
+    <div class="editor__pie">
+      <button type="button" class="btn btn--peligro" id="btn-eliminar" hidden>Eliminar propiedad</button>
+      <span style="margin-left:auto;display:flex;gap:.6rem">
+        <button type="button" class="btn btn--linea" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="btn btn--oscuro" id="btn-guardar">Guardar</button>
+      </span>
+    </div>
+  </form>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const run = (fn, ...args) => new Promise((ok, mal) =>
+    google.script.run.withSuccessHandler(ok).withFailureHandler(e => mal(e && e.message ? e : new Error(String(e))))[fn](...args));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let propiedades = [];
+  let editando = null;   // objeto en edición
+  let fotos = [];        // URLs en orden
+  let subiendo = 0;
+
+  /* ---------- Avisos ---------- */
+  let timer;
+  function avisar(msg, error) {
+    const a = $('#aviso');
+    a.textContent = msg; a.className = 'aviso visible' + (error ? ' error' : '');
+    clearTimeout(timer); timer = setTimeout(() => a.className = 'aviso', error ? 6000 : 3000);
+  }
+
+  /* ---------- Listado ---------- */
+  async function cargar() {
+    try {
+      propiedades = await run('listarPropiedades');
+      pintar();
+    } catch (e) {
+      $('#lista').innerHTML = '<div class="vacio">No se pudieron cargar las propiedades.<br><small>' + esc(e.message) + '</small></div>';
+    }
+  }
+
+  function precio(p) {
+    return p.precio !== '' && p.precio != null ? p.moneda + ' ' + Number(p.precio).toLocaleString('es-AR') : 'Consultar';
+  }
+
+  function pintar() {
+    const q = $('#buscar').value.trim().toLowerCase();
+    const op = $('#f-op').value, est = $('#f-estado').value;
+    const vis = propiedades.filter(p =>
+      (!op || p.operacion === op) &&
+      (!est || (est === 'si') === !!p.publicado) &&
+      (!q || [p.titulo, p.barrio, p.zona, p.id].join(' ').toLowerCase().includes(q)));
+
+    const pub = propiedades.filter(p => p.publicado).length;
+    $('#resumen').textContent = propiedades.length + ' propiedades · ' + pub + ' publicadas';
+
+    if (!propiedades.length) {
+      $('#lista').innerHTML = '<div class="vacio"><p>Todavía no hay propiedades cargadas.</p><button class="btn btn--oscuro" data-accion="nueva">+ Cargar la primera</button></div>';
+      return;
+    }
+    if (!vis.length) { $('#lista').innerHTML = '<div class="vacio">Ninguna propiedad coincide con la búsqueda.</div>'; return; }
+
+    $('#lista').innerHTML = vis.map(p => `
+      <article class="item ${p.publicado ? '' : 'pausada'}">
+        <div class="item__foto" style="${p.fotos[0] ? "background-image:url('" + esc(p.fotos[0]) + "')" : ''}"></div>
+        <div>
+          <div class="item__titulo">${esc(p.titulo)}</div>
+          <div class="item__meta">
+            <span class="badge">${esc(p.operacion)}</span>
+            ${p.publicado ? '' : '<span class="badge badge--pausa">Pausada</span>'}
+            <span>${esc([p.barrio, p.zona].filter(Boolean).join(', '))}</span>
+            <strong>${esc(precio(p))}</strong>
+            <span>${esc(p.id)}</span>
+          </div>
+        </div>
+        <div class="item__acciones">
+          <label class="switch" title="Mostrar u ocultar en la web"><input type="checkbox" data-publicar="${esc(p.id)}" ${p.publicado ? 'checked' : ''}> Web</label>
+          <button class="btn btn--linea btn--chico" data-editar="${esc(p.id)}">Editar</button>
+          <button class="btn btn--peligro btn--chico" data-eliminar="${esc(p.id)}">Eliminar</button>
+        </div>
+      </article>`).join('');
+  }
+
+  ['#buscar', '#f-op', '#f-estado'].forEach(s => $(s).addEventListener('input', pintar));
+
+  $('#lista').addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset.accion === 'nueva') abrirEditor(null);
+    if (t.dataset.editar) abrirEditor(propiedades.find(p => p.id === t.dataset.editar));
+    if (t.dataset.eliminar) eliminar(t.dataset.eliminar);
+  });
+
+  $('#lista').addEventListener('change', async e => {
+    const id = e.target.dataset.publicar; if (!id) return;
+    const valor = e.target.checked;
+    e.target.disabled = true;
+    try {
+      await run('cambiarPublicado', id, valor);
+      propiedades.find(p => p.id === id).publicado = valor;
+      avisar(valor ? 'Publicada en la web' : 'Pausada: ya no se ve en la web');
+      pintar();
+    } catch (err) { e.target.checked = !valor; avisar(err.message, true); }
+    finally { e.target.disabled = false; }
+  });
+
+  async function eliminar(id) {
+    const p = propiedades.find(x => x.id === id);
+    if (!p || !confirm('¿Eliminar "' + p.titulo + '"?\n\nSe borra del sitio y de la planilla. Las fotos van a la papelera de Drive.\nSi solo querés ocultarla, usá el interruptor "Web".')) return false;
+    try {
+      await run('eliminarPropiedad', id);
+      propiedades = propiedades.filter(x => x.id !== id);
+      pintar(); avisar('Propiedad eliminada');
+      return true;
+    } catch (e) { avisar(e.message, true); return false; }
+  }
+
+  /* ---------- Editor ---------- */
+  const form = $('#editor');
+
+  function abrirEditor(p) {
+    editando = p ? JSON.parse(JSON.stringify(p)) : null;
+    form.reset();
+    $('#editor-titulo').textContent = p ? 'Editar ' + p.id : 'Nueva propiedad';
+    $('#btn-eliminar').hidden = !p;
+    const d = p || { publicado: true, operacion: 'venta', zona: 'CABA', moneda: 'USD', fecha: new Date().toISOString().slice(0, 10) };
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') el.checked = !!d[el.name];
+      else el.value = d[el.name] == null ? '' : d[el.name];
+    }
+    fotos = (p && p.fotos) ? p.fotos.slice() : [];
+    pintarFotos();
+    $('#fondo-editor').classList.add('abierto');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('#e-titulo').focus(), 50);
+  }
+  function cerrarEditor() {
+    if (subiendo && !confirm('Hay fotos subiendo todavía. ¿Cerrar igual?')) return;
+    $('#fondo-editor').classList.remove('abierto');
+    document.body.style.overflow = '';
+  }
+  $('#btn-nueva').addEventListener('click', () => abrirEditor(null));
+  $('#btn-cancelar').addEventListener('click', cerrarEditor);
+  $('#fondo-editor').addEventListener('click', e => { if (e.target.id === 'fondo-editor') cerrarEditor(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#fondo-editor').classList.contains('abierto')) cerrarEditor(); });
+  $('#btn-eliminar').addEventListener('click', async () => { if (editando && await eliminar(editando.id)) cerrarEditor(); });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (subiendo) { avisar('Esperá a que terminen de subir las fotos', true); return; }
+    if (!form.titulo.value.trim()) { avisar('Falta el título', true); form.titulo.focus(); return; }
+    const datos = { id: editando ? editando.id : '', fotos: fotos.slice() };
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') datos[el.name] = el.checked;
+      else if (el.type === 'number') datos[el.name] = el.value === '' ? '' : Number(el.value);
+      else datos[el.name] = el.value;
+    }
+    const btn = $('#btn-guardar');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const guardada = await run('guardarPropiedad', datos);
+      const i = propiedades.findIndex(p => p.id === guardada.id);
+      if (i >= 0) propiedades[i] = guardada; else propiedades.unshift(guardada);
+      pintar();
+      $('#fondo-editor').classList.remove('abierto'); document.body.style.overflow = '';
+      avisar(editando ? 'Cambios guardados' : 'Propiedad creada (' + guardada.id + ')');
+    } catch (err) { avisar(err.message, true); }
+    finally { btn.disabled = false; btn.textContent = 'Guardar'; }
+  });
+
+  /* ---------- Fotos ---------- */
+  function pintarFotos(pendientes) {
+    $('#grilla-fotos').innerHTML = fotos.map((u, i) => `
+      <div class="foto" style="background-image:url('${esc(u)}')">
+        ${i === 0 ? '<span class="foto__portada">Portada</span>' : ''}
+        <div class="foto__acciones">
+          <span><button type="button" data-mover="${i}" data-dir="-1" title="Mover antes" ${i === 0 ? 'disabled' : ''}>‹</button>
+          <button type="button" data-mover="${i}" data-dir="1" title="Mover después" ${i === fotos.length - 1 ? 'disabled' : ''}>›</button></span>
+          <button type="button" data-quitar="${i}" title="Quitar">✕</button>
+        </div>
+      </div>`).join('') + Array.from({ length: subiendo }, () => '<div class="foto foto--subiendo">Subiendo…</div>').join('');
+  }
+  $('#grilla-fotos').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.quitar) { fotos.splice(Number(b.dataset.quitar), 1); pintarFotos(); }
+    if (b.dataset.mover) {
+      const i = Number(b.dataset.mover), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= fotos.length) return;
+      [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; pintarFotos();
+    }
+  });
+
+  const zona = $('#zona-fotos'), input = $('#input-fotos');
+  zona.addEventListener('click', () => input.click());
+  zona.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { subirArchivos([...input.files]); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('encima'); }));
+  ['dragleave', 'drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('encima'); }));
+  zona.addEventListener('drop', e => subirArchivos([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))));
+
+  // Achica la foto a 1600px de ancho máx. y la pasa a JPEG
+  function achicar(file) {
+    return new Promise((ok, mal) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('No se pudo leer ' + file.name)); };
+      img.src = url;
+    });
+  }
+
+  async function subirArchivos(archivos) {
+    for (const f of archivos) {
+      subiendo++; pintarFotos();
+      try {
+        const base64 = await achicar(f);
+        const nombre = (editando ? editando.id + '-' : '') + f.name.replace(/\.\w+$/, '') + '.jpg';
+        const url = await run('subirFoto', base64, 'image/jpeg', nombre);
+        fotos.push(url);
+      } catch (e) { avisar(e.message, true); }
+      finally { subiendo--; pintarFotos(); }
+    }
+  }
+
+  cargar();
+})();
+</script>
+</body>
+</html>
