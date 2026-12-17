@@ -10,5 +10,5 @@ window.FIDIAX_CONFIG = {
   // (termina en /exec). Con esto la web muestra las propiedades
   // que el equipo carga desde el panel.
   // Si está vacío, se usan los ejemplos de data/propiedades.json.
-  apiUrl: ""
+  apiUrl: "https://script.google.com/macros/s/AKfycby6zndK8D-ks5wiFFFfKXevWsF_95EfU3KxXJpCy-Un25uXE25hdFMB8kM0ew-LluAv/exec"
 };
